@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Cahier de pâtisserie</title>
+<meta name="claude:search" content="Application de cuisine pour téléphone : un cahier de recettes de pâtisserie classé par chapitres. On cherche une recette, on multiplie les pesées, on coche les ingrédients, on lance des minuteurs et on écrit ses notes. On peut ajouter, modifier ou supprimer une recette. Bandeau vert foncé et chiffres cuivre, comme une fiche technique de laboratoire.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Lora;font-weight:600;src:url(lora-latin-600-normal.woff2)}@font-face{font-family:"Source Sans 3";font-weight:400;src:url(source-sans-3-latin-400-normal.woff2)}@font-face{font-family:"Source Sans 3";font-weight:600;src:url(source-sans-3-latin-600-normal.woff2)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10201c);--ink:light-dark(#1d2a26,#e9f0ec);--mut:light-dark(#566861,#a3b7ae);--line:light-dark(#cfdad5,#2c443c);--soft:light-dark(#edf3f0,#1a302a);--head:#1f4a40;--cu:light-dark(#a85a1e,#e8a268);--gr:light-dark(#1f4a40,#a9d3c4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+h1,h2,h3{font-family:Lora,Georgia,serif;font-weight:600;line-height:1.15;margin:0}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+.w{max-width:860px;margin:auto;padding-inline:18px}
+header{background:var(--head);color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#home header{padding-block:28px 20px}#home h1{font-size:36px;margin-bottom:16px}
+.hd{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}#home .hd h1{margin:0;font-size:clamp(28px,8vw,36px)}#add{flex:none;min-height:46px;display:flex;align-items:center;padding:0 16px;border-radius:8px;background:#f0b27a;color:#1d2a26;font-weight:600;text-decoration:none}
+#q{width:100%;height:50px;border:0;border-radius:10px;padding:0 16px;background:#fff;color:#1d2a26;font-size:17px}
+#cats{display:flex;gap:8px;overflow-x:auto;padding-top:14px}#cats button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #7fa397;background:none;color:#fff}#cats [aria-pressed=true]{background:#fff;color:#1f4a40;font-weight:600}
+#list h2{font-size:20px;color:var(--gr);margin:28px 0 4px}#list .row{display:flex;border-bottom:1px solid var(--line);align-items:center}
+#list a{flex:1;color:inherit;text-decoration:none;padding:13px 0}#list a b{display:block;font:600 20px/1.25 Lora,Georgia,serif}#list a span{color:var(--mut);font-size:15px}
+.star{width:48px;height:48px;border:0;background:none;flex:none;padding:12px}.star svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.star[aria-pressed=true] svg{fill:var(--cu);stroke:var(--cu)}
+</style>
+<div id="home"><header><div class="w"><div class="hd"><h1>Cahier de pâtisserie</h1><a id="add" href="#nouvelle-recette">Ajouter</a></div><input id="q" type="search" placeholder="Recette ou ingrédient" aria-label="Chercher une recette ou un ingrédient"><div id="cats"></div></div></header><main class="w" id="list"></main><div class="w"><h2 style="font-size:20px;color:var(--gr);margin:34px 0 4px">Sauvegarde</h2><p class="hint" style="color:var(--mut);margin:0">Tes recettes et tes notes sont sur ce téléphone. Garde une copie ailleurs de temps en temps.</p><div class="bar" style="margin-top:4px"><button class="b" id="exp">Enregistrer une copie</button><button class="b" id="imp">Reprendre une copie</button></div></div></div>
+<style>
+#rec header{padding-block:10px 22px}.top{display:flex;justify-content:space-between;margin-inline:-12px}.top button{min-height:48px;border:0;background:none;color:#fff;padding:0 12px}
+#rec .star[aria-pressed=true] svg{fill:#f0b27a;stroke:#f0b27a}#rec h1{font-size:34px;margin:6px 0 16px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px 20px;margin:0}dt{font-size:14px;color:#cfe0d9}dd{margin:0;font-weight:600}
+.scale{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}.scale span{width:100%;color:var(--mut);font-size:15px}
+.scale button,.scale input{height:46px;min-width:52px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:center}.scale input{width:86px}.scale [aria-pressed=true]{background:var(--head);color:#fff;border-color:var(--head)}
+.warn{background:var(--soft);padding:12px 14px;border-radius:8px;margin:14px 0 0;font-size:16px}
+.st{padding:20px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:40px 1fr;gap:0 6px}.st>b{font:600 28px/1 Lora,Georgia,serif;color:var(--cu)}.st h3{font-size:20px;color:var(--gr);margin-bottom:6px}.st p{margin:0 0 8px}
+.ing{display:flex;gap:12px;align-items:center;min-height:46px;border-top:1px solid var(--line)}.ing input{width:24px;height:24px;accent-color:#1f4a40;flex:none;margin:0}.ing span{flex:1}.ing strong{font-weight:600;font-size:19px;white-space:nowrap}.ing:has(:checked){color:var(--mut);text-decoration:line-through}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.act button,.act a{min-height:46px;padding:8px 16px;border-radius:8px;border:1px solid var(--cu);color:var(--cu);background:none;font-weight:600;text-decoration:none;display:flex;align-items:center}
+@media(min-width:720px){.st{grid-template-columns:48px 1fr 300px;gap:0 20px}.st .g{grid-column:3}.ing:first-child{border-top:0}}@media(max-width:719px){.st .g{grid-column:2}}
+.src{color:var(--mut);font-size:15px}#note{width:100%;min-height:150px;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--soft);font-size:17px;margin-top:10px}#ns{color:var(--mut);font-size:15px;min-height:24px}
+.reset{min-height:46px;border:1px solid var(--line);border-radius:8px;background:none;padding:0 16px;margin-top:16px}
+#tm{position:fixed;inset:auto 0 0;background:var(--head);color:#fff}#tm .t{display:flex;align-items:center;gap:12px;padding-block:6px;border-top:1px solid #3d6a5e}#tm .t span{flex:1;font-size:15px;line-height:1.25}#tm .t b{font:600 24px Lora,Georgia,serif;font-variant-numeric:tabular-nums}#tm button{min-height:44px;border:1px solid #9dbdb2;border-radius:8px;background:none;color:#fff;padding:0 12px}#tm .end{background:#a85a1e}
+</style>
+<div id="rec" hidden><header><div class="w"><div class="top"><button id="back">← Recettes</button><span style="display:flex"><button id="mod">Modifier</button><button class="star" id="fav" aria-label="Favori"></button></span></div><h1 id="rt" tabindex="-1"></h1><dl id="rf"></dl></div></header>
+<main class="w"><p class="warn" id="al" hidden></p><div class="scale" id="sc"></div><p class="warn" id="sw" hidden>Seules les pesées sont recalculées. Le moule, le nombre de pièces et les temps de cuisson restent ceux de la recette d’origine.</p><div id="rs"></div><p class="src" id="rn"></p>
+<button class="reset" id="rz">Tout décocher</button>
+<h2 style="font-size:22px;color:var(--gr);margin-top:30px"><label for="note">Mes notes après essai</label></h2><textarea id="note" maxlength="8000"></textarea><div id="ns" role="status"></div></main></div>
+<style>
+#edit header{padding-block:10px 20px}#edit h1{font-size:30px;margin-top:6px}#edit label{display:block;font-weight:600;margin-top:16px}#edit input,#edit textarea,#edit select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:17px;margin-top:4px}#edit textarea{min-height:110px;display:block}
+#edit h2{font-size:22px;color:var(--gr);margin:30px 0 4px}.hint{color:var(--mut);font-size:15px;margin:4px 0}.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,118px) 46px;gap:8px;align-items:end}.pair button{height:48px;border:1px solid var(--line);border-radius:8px;background:none;font-size:22px;line-height:1}
+.card{background:var(--soft);border-radius:10px;padding:14px;margin-top:14px}.card .hdr{display:flex;align-items:center;gap:8px}.card .hdr b{flex:1;font:600 20px Lora,Georgia,serif;color:var(--cu)}.b{min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 14px;margin-top:10px}.card .hdr .b{margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}.bar .go{background:var(--head);color:#fff;border-color:var(--head);font-weight:600;flex:1;min-width:180px;min-height:52px}.del{color:light-dark(#a3271f,#ffa79f)}#em{min-height:26px;margin-top:10px;font-weight:600}
+#toast{position:fixed;inset:16px 16px auto;max-width:520px;margin:auto;background:#1d2a26;color:#fff;border-radius:10px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;z-index:5;box-shadow:0 4px 20px #0006}#toast span{flex:1}#toast button{min-height:44px;border:1px solid #9dbdb2;border-radius:8px;background:none;color:#fff;padding:0 14px}
+</style>
+<div id="edit" hidden><header><div class="w"><div class="top"><button id="eb">← Retour</button></div><h1 id="eh" tabindex="-1"></h1></div></header><main class="w"><p class="warn" id="ed" hidden>Brouillon repris là où tu l’avais laissé. <button class="b" id="ex">Repartir de zéro</button></p><div id="ef"></div><div class="bar"><button class="b go" id="es">Enregistrer la recette</button><button class="b" id="eo" hidden>Rétablir la version d’origine</button><button class="b del" id="ek" hidden>Supprimer la recette</button></div><div id="em" role="status"></div></main></div>
+<div id="toast" role="status" hidden><span></span><button>Annuler</button></div>
+<div id="tm" role="region" aria-label="Minuteurs"></div>
+<script type="application/json" id="data">[
+{
+"id": "pate-a-choux",
+"t": "Pâte à choux",
+"c": "Pâtes et biscuits",
+"f": [
+[
+"Poids de pâte",
+"environ 705 g"
+],
+[
+"Craquelin",
+"300 g"
+],
+[
+"Cuisson",
+"35 min"
+],
+[
+"Four",
+"chaleur tournante"
+]
+],
+"s": [
+{
+"t": "Craquelin",
+"x": "Mélanger le beurre, le sucre et la farine. Étaler finement entre deux feuilles et réserver au froid.",
+"g": [
+[
+"Beurre",
+"100 g"
+],
+[
+"Sucre",
+"100 g"
+],
+[
+"Farine",
+"100 g"
+]
+],
+"l": []
+},
+{
+"t": "Panade",
+"x": "Porter à ébullition l’eau, le lait, le beurre, le sucre et le sel. Hors du feu, ajouter la farine en une fois, puis dessécher.",
+"g": [
+[
+"Eau",
+"125 g"
+],
+[
+"Lait",
+"125 g"
+],
+[
+"Beurre",
+"115 g"
+],
+[
+"Sucre",
+"5 g"
+],
+[
+"Sel",
+"2 g"
+],
+[
+"Farine",
+"125 g"
+]
+],
+"l": []
+},
+{
+"t": "Œufs et consistance",
+"x": "Incorporer les œufs battus petit à petit. Quand ils sont tous incorporés, ajouter le lait tiède petit à petit, jusqu’à une pâte lisse et souple.",
+"g": [
+[
+"Œufs (environ 4 moyens)",
+"210 g"
+],
+[
+"Lait tiède (à confirmer)",
+"à ajuster"
+]
+],
+"l": []
+},
+{
+"t": "Pochage et cuisson",
+"x": "Dresser et poser un disque de craquelin sur chaque chou. Cuire en deux temps, sans ouvrir le four en début de cuisson.",
+"g": [
+[
+"20 min",
+"180 °C"
+],
+[
+"puis 15 min",
+"150 °C"
+]
+],
+"l": []
+}
+],
+"n": "Étapes proposées, à valider"
+},
+{
+"id": "pate-sablee",
+"t": "Pâte sablée",
+"c": "Pâtes et biscuits",
+"f": [
+[
+"Poids de pâte",
+"environ 570 g"
+],
+[
+"Repos au froid",
+"2 à 3 h"
+],
+[
+"Épaisseur",
+"4 à 5 mm"
+],
+[
+"Cuisson en sablés",
+"6 à 7 min à 180 °C"
+]
+],
+"s": [
+{
+"t": "Crémage",
+"x": "Travailler le beurre à la feuille, à vitesse lente. Ajouter le sucre glace sans arrêter, jusqu’à une texture crémeuse.",
+"g": [
+[
+"Beurre pommade",
+"140 g"
+],
+[
+"Sucre glace",
+"90 g"
+]
+],
+"l": []
+},
+{
+"t": "Parfums et œufs",
+"x": "Ajouter les zestes et la poudre d’amande, puis l’œuf, le jaune et les graines de vanille.",
+"g": [
+[
+"Poudre d’amande",
+"40 g"
+],
+[
+"Zestes de citron",
+"1 citron"
+],
+[
+"Œuf entier (1 moyen)",
+"50 g"
+],
+[
+"Jaune d’œuf (1)",
+"20 g"
+],
+[
+"Vanille",
+"½ gousse"
+]
+],
+"l": []
+},
+{
+"t": "Farine",
+"x": "Ajouter la farine mélangée au sel en 2 ou 3 fois, très rapidement.",
+"g": [
+[
+"Farine",
+"230 g"
+],
+[
+"Sel fin",
+"4 pincées"
+]
+],
+"l": []
+},
+{
+"t": "Fraisage et repos",
+"x": "Écraser la pâte à la paume en 2 ou 3 gestes. Former une boule, filmer et laisser au réfrigérateur.",
+"g": [
+[
+"Repos",
+"2 à 3 h"
+]
+],
+"l": []
+},
+{
+"t": "Cuisson",
+"x": "Abaisser et détailler. Cuire en gardant le centre blond et les bords à peine dorés.",
+"g": [
+[
+"Sablés, 6 à 7 min",
+"180 °C"
+]
+],
+"l": []
+}
+],
+"n": "Recette : Philippe Conticini, pâte sablée vanille-citron, d’après mamina.fr"
+},
+{
+"id": "pate-a-foncer",
+"t": "Pâte à foncer",
+"c": "Pâtes et biscuits",
+"f": [
+[
+"Poids de pâte",
+"environ 330 g"
+],
+[
+"Cercle",
+"18 à 20 cm"
+],
+[
+"Repos au froid",
+"20 min à une nuit"
+],
+[
+"Épaisseur",
+"3 mm"
+]
+],
+"s": [
+{
+"t": "Sablage",
+"x": "Sabler du bout des doigts la farine, le beurre, le sucre et le sel.",
+"g": [
+[
+"Farine T55",
+"175 g"
+],
+[
+"Beurre froid",
+"90 g"
+],
+[
+"Sucre semoule",
+"20 g"
+],
+[
+"Sel",
+"3 g"
+]
+],
+"l": []
+},
+{
+"t": "Liquides",
+"x": "Former une fontaine et ajouter le jaune et l’eau. Rassembler sans trop travailler.",
+"g": [
+[
+"Jaune d’œuf (1)",
+"20 g"
+],
+[
+"Eau",
+"20 g"
+]
+],
+"l": []
+},
+{
+"t": "Fraisage et repos",
+"x": "Fraiser à la paume, filmer et laisser au froid.",
+"g": [
+[
+"Minimum",
+"20 min"
+],
+[
+"Idéal",
+"une nuit"
+]
+],
+"l": []
+},
+{
+"t": "Fonçage",
+"x": "Abaisser, foncer le cercle beurré et piquer le fond. Remettre au froid avant de garnir.",
+"g": [
+[
+"Épaisseur",
+"3 mm"
+]
+],
+"l": []
+},
+{
+"t": "Cuisson",
+"x": "Cuire avec la garniture, selon la tarte. Exemple pour un flan de 18 cm :",
+"g": [
+[
+"45 à 60 min",
+"190 °C"
+]
+],
+"l": []
+}
+],
+"n": "Recette du CAP pâtissier, d’après gourmandiseassia.fr et sysypastries.over-blog.com"
+},
+{
+"id": "genoise",
+"t": "Génoise",
+"c": "Pâtes et biscuits",
+"f": [
+[
+"Poids de pâte",
+"environ 620 g"
+],
+[
+"Cuisson",
+"20 min à 160 °C"
+],
+[
+"Four",
+"chaleur tournante"
+],
+[
+"Moule",
+"à compléter"
+]
+],
+"s": [
+{
+"t": "Jaunes",
+"x": "Fouetter les jaunes avec une partie du sucre, jusqu’à ce que le mélange blanchisse.",
+"g": [
+[
+"Jaunes d’œufs (environ 6)",
+"120 g"
+],
+[
+"Sucre (étapes 1 et 2)",
+"145 g"
+]
+],
+"l": []
+},
+{
+"t": "Blancs",
+"x": "Monter les blancs avec le sel et les serrer avec le reste du sucre.",
+"g": [
+[
+"Blancs d’œufs (environ 6)",
+"180 g"
+],
+[
+"Sel",
+"2 g"
+]
+],
+"l": []
+},
+{
+"t": "Mélange",
+"x": "Réunir les deux masses à la maryse, puis incorporer la farine tamisée. Détendre le beurre fondu tiède avec un peu de pâte et l’ajouter au reste.",
+"g": [
+[
+"Farine",
+"145 g"
+],
+[
+"Beurre",
+"30 g"
+]
+],
+"l": []
+},
+{
+"t": "Cuisson",
+"x": "Couler dans le moule et cuire. La génoise est cuite quand elle est souple et reprend sa forme sous le doigt.",
+"g": [
+[
+"20 min",
+"160 °C"
+]
+],
+"l": []
+}
+],
+"n": "Étapes proposées, à valider"
+},
+{
+"id": "biscuit-cuillere",
+"t": "Biscuit cuillère",
+"c": "Pâtes et biscuits",
+"f": [
+[
+"Poids de pâte",
+"environ 540 g"
+],
+[
+"Cuisson",
+"8 min à 170 °C"
+],
+[
+"Four",
+"chaleur tournante"
+],
+[
+"Plaque",
+"40 × 30 cm"
+]
+],
+"s": [
+{
+"t": "Montage des œufs",
+"x": "Monter les œufs entiers avec le sucre au batteur, au fouet. Ajouter les graines de vanille.",
+"g": [
+[
+"Œufs entiers (5 à 6 moyens)",
+"280 g"
+],
+[
+"Sucre semoule",
+"125 g"
+],
+[
+"Vanille",
+"½ gousse"
+]
+],
+"l": []
+},
+{
+"t": "Poudres",
+"x": "Incorporer à la maryse la farine et la fécule tamisées, puis la fleur de sel.",
+"g": [
+[
+"Farine T45",
+"100 g"
+],
+[
+"Fécule de pomme de terre",
+"32 g"
+],
+[
+"Fleur de sel",
+"6 petites pincées"
+]
+],
+"l": []
+},
+{
+"t": "Dressage",
+"x": "Beurrer et fariner la plaque. À la douille n° 14, pocher des boudins côte à côte pour la remplir.",
+"g": [],
+"l": []
+},
+{
+"t": "Poudrage",
+"x": "Tamiser le sucre glace sur le biscuit, attendre 4 min, puis tamiser le sucre semoule.",
+"g": [
+[
+"Sucre glace",
+"QS"
+],
+[
+"Sucre semoule",
+"QS"
+]
+],
+"l": []
+},
+{
+"t": "Cuisson",
+"x": "Cuire, laisser tiédir, puis glisser sur grille jusqu’à refroidissement complet.",
+"g": [
+[
+"8 min",
+"170 °C"
+]
+],
+"l": []
+}
+],
+"n": "Recette : Philippe Conticini"
+},
+{
+"id": "pate-a-cookies",
+"t": "Pâte à cookies",
+"c": "Pâtes et biscuits",
+"f": [
+[
+"Quantité",
+"10 cookies de 115 g"
+],
+[
+"Repos au froid",
+"1 h à 72 h"
+],
+[
+"Cuisson",
+"15 à 18 min à 180 °C"
+],
+[
+"Four",
+"chaleur statique"
+]
+],
+"s": [
+{
+"t": "Beurre noisette",
+"x": "Fondre le beurre à feu moyen, jusqu’à des dépôts brun doré. Verser dans un bol en raclant les dépôts. Refroidir jusqu’à la texture pommade, au frigo ou sur un bain d’eau froide, en remuant.",
+"g": [
+[
+"Beurre doux, pesé avant cuisson",
+"230 g"
+]
+],
+"l": []
+},
+{
+"t": "Crémage",
+"x": "Écraser vigoureusement le beurre et les sucres à la fourchette, jusqu’à un mélange clair et mousseux.",
+"g": [
+[
+"Sucre blanc",
+"100 g"
+],
+[
+"Muscovado ou vergeoise blonde",
+"200 g"
+],
+[
+"À la fourchette",
+"10 min"
+]
+],
+"l": []
+},
+{
+"t": "Œufs",
+"x": "Ajouter les œufs, le jaune et la vanille. Mélanger juste assez pour les incorporer.",
+"g": [
+[
+"2 œufs et 1 jaune",
+"environ 115 g"
+],
+[
+"Extrait de vanille*",
+"5 g"
+]
+],
+"l": []
+},
+{
+"t": "Poudres et chocolat",
+"x": "Mélanger les poudres à part. Les ajouter sans trop travailler, puis incorporer le chocolat en gardant quelques morceaux.",
+"g": [
+[
+"Farine de gruau**",
+"330 g"
+],
+[
+"Bicarbonate",
+"2,5 g"
+],
+[
+"Levure chimique",
+"2,5 g"
+],
+[
+"Sel fin",
+"6 g"
+],
+[
+"Chocolat noir 70 %, haché",
+"250 g"
+]
+],
+"l": []
+},
+{
+"t": "Façonnage et repos",
+"x": "Former 10 boules, planter les morceaux gardés et poser sur papier cuisson. Couvrir et réserver au froid. Les boules se congèlent aussi.",
+"g": [
+[
+"Par boule",
+"115 g"
+],
+[
+"Minimum",
+"1 h"
+],
+[
+"Idéal",
+"24 à 72 h"
+]
+],
+"l": []
+},
+{
+"t": "Cuisson",
+"x": "Cuire : bords dorés, centre encore mou. Parsemer de fleur de sel et laisser 10 min sur la plaque.",
+"g": [
+[
+"15 à 18 min",
+"180 °C"
+],
+[
+"Congelés, 18 à 19 min",
+"190 °C"
+],
+[
+"Fleur de sel",
+"QS"
+]
+],
+"l": []
+}
+],
+"n": "* Ou 2,5 g d’extrait et les graines d’une gousse. ** Ou T45-T55 à 12 % de protéines."
+},
+{
+"id": "creme-patissiere-vanille",
+"t": "Crème pâtissière vanille",
+"c": "Crèmes, caramel, praliné et sirop",
+"f": [
+[
+"Poids pesé",
+"environ 93 g"
+],
+[
+"Infusion",
+"15 min minimum"
+],
+[
+"Cuisson",
+"2 min à feu moyen"
+],
+[
+"Repos au froid",
+"3 h"
+]
+],
+"s": [
+{
+"t": "Infusion",
+"x": "Porter le lait à frémissement avec la vanille fendue et grattée. Couvrir et laisser infuser.",
+"g": [
+[
+"Lait demi-écrémé",
+"62 g"
+],
+[
+"Vanille",
+"¼ gousse"
+],
+[
+"Infusion",
+"15 min min."
+]
+],
+"l": []
+},
+{
+"t": "Base",
+"x": "Fouetter les jaunes et le sucre, puis ajouter la fécule et la farine.",
+"g": [
+[
+"Jaunes d’œufs (environ ½)",
+"10 g"
+],
+[
+"Sucre semoule",
+"10 g"
+],
+[
+"Fécule de maïs",
+"3 g"
+],
+[
+"Farine T55",
+"3 g"
+]
+],
+"l": []
+},
+{
+"t": "Cuisson",
+"x": "Ramener le lait à frémissement. En verser 40 % sur la base en fouettant vivement, puis tout réunir et cuire à feu moyen.",
+"g": [
+[
+"Cuisson",
+"2 min"
+]
+],
+"l": []
+},
+{
+"t": "Beurre",
+"x": "Hors du feu, incorporer le beurre très froid en petits dés.",
+"g": [
+[
+"Beurre",
+"5 g"
+]
+],
+"l": []
+},
+{
+"t": "Refroidissement",
+"x": "Étaler finement sur une plaque filmée, filmer au contact et réserver au frais. Foisonner ensuite dans une cuve bien froide.",
+"g": [
+[
+"Repos",
+"3 h"
+]
+],
+"l": []
+}
+],
+"n": ""
+},
+{
+"id": "cremeux-chocolat",
+"t": "Crémeux chocolat",
+"c": "Crèmes, caramel, praliné et sirop",
+"f": [
+[
+"Poids obtenu",
+"environ 315 g"
+],
+[
+"Repos au froid",
+"à compléter"
+],
+[
+"Usage",
+"à compléter"
+]
+],
+"s": [
+{
+"t": "Crème anglaise",
+"x": "Chauffer la crème et le lait. Mélanger les jaunes et le sucre, verser le liquide chaud, puis cuire à la nappe sans faire bouillir.",
+"g": [
+[
+"Crème 35 % MG",
+"85 g"
+],
+[
+"Lait",
+"85 g"
+],
+[
+"Jaunes d’œufs (environ 2)",
+"40 g"
+],
+[
+"Sucre",
+"20 g"
+]
+],
+"l": []
+},
+{
+"t": "Émulsion",
+"x": "Verser en plusieurs fois sur le chocolat en mélangeant au centre. Mixer sans incorporer d’air.",
+"g": [
+[
+"Chocolat noir 70 % min.",
+"85 g"
+]
+],
+"l": []
+},
+{
+"t": "Repos",
+"x": "Filmer au contact et laisser prendre au froid.",
+"g": [],
+"l": []
+}
+],
+"n": "Étapes proposées, à valider"
+},
+{
+"id": "creme-tiramisu",
+"t": "Crème tiramisu",
+"c": "Crèmes, caramel, praliné et sirop",
+"f": [
+[
+"Poids obtenu",
+"environ 955 g"
+],
+[
+"Gélatine",
+"3 feuilles de 2 g"
+],
+[
+"Repos au froid",
+"à compléter"
+]
+],
+"s": [
+{
+"t": "Sabayon",
+"x": "Fouetter les jaunes avec le sucre semoule au batteur.",
+"g": [
+[
+"Jaunes d’œufs (environ 3)",
+"60 g"
+],
+[
+"Sucre semoule",
+"45 g"
+]
+],
+"l": []
+},
+{
+"t": "Mascarpone",
+"x": "Fouetter vivement le mascarpone et le sucre glace. Incorporer le marsala en 4 ou 5 fois.",
+"g": [
+[
+"Mascarpone",
+"300 g"
+],
+[
+"Sucre glace",
+"75 g"
+],
+[
+"Marsala",
+"110 g"
+]
+],
+"l": []
+},
+{
+"t": "Gélatine et sabayon",
+"x": "Ajouter la gélatine fondue au mascarpone, puis le sabayon.",
+"g": [
+[
+"Masse gélatine",
+"36 g"
+]
+],
+"l": []
+},
+{
+"t": "Finition",
+"x": "Incorporer les blancs montés, puis la crème montée.",
+"g": [
+[
+"Blancs d’œufs (environ 3)",
+"90 g"
+],
+[
+"Crème 35 % MG, montée",
+"240 g"
+]
+],
+"l": []
+}
+],
+"n": "Contient des œufs crus et de l’alcool : ne pas servir aux jeunes enfants ni aux femmes enceintes. Garder au froid et consommer sous 24 h."
+},
+{
+"id": "creme-pralinee",
+"t": "Crème pralinée",
+"c": "Crèmes, caramel, praliné et sirop",
+"f": [
+[
+"Poids obtenu",
+"environ 380 g"
+],
+[
+"Cuisson",
+"1 min à ébullition"
+],
+[
+"Repos au froid",
+"1 h"
+],
+[
+"Foisonnage",
+"3 min"
+]
+],
+"s": [
+{
+"t": "Base",
+"x": "Porter le lait à ébullition et le retirer du feu. Blanchir les jaunes avec le sucre, ajouter la maïzena, puis la moitié du lait chaud.",
+"g": [
+[
+"Lait demi-écrémé",
+"155 g"
+],
+[
+"Jaunes d’œufs (2)",
+"environ 40 g"
+],
+[
+"Sucre semoule",
+"30 g"
+],
+[
+"Maïzena",
+"15 g"
+]
+],
+"l": []
+},
+{
+"t": "Cuisson",
+"x": "Reverser dans la casserole avec le reste du lait. Faire bouillir 1 min en fouettant sans arrêt.",
+"g": [],
+"l": []
+},
+{
+"t": "Gélatine et praliné",
+"x": "Hors du feu, ajouter la gélatine trempée et pressée. Une fois fondue, ajouter le praliné, puis le beurre en morceaux. Mixer au mixeur plongeant.",
+"g": [
+[
+"Gélatine",
+"1 feuille"
+],
+[
+"Pâte de praliné",
+"80 g"
+],
+[
+"Beurre doux froid",
+"60 g"
+]
+],
+"l": [
+"pate-de-praline"
+]
+},
+{
+"t": "Refroidissement",
+"x": "Étaler dans un plat, filmer au contact et réserver au réfrigérateur.",
+"g": [
+[
+"Repos",
+"1 h"
+]
+],
+"l": []
+},
+{
+"t": "Foisonnage",
+"x": "Battre la crème bien froide au fouet du robot, à vitesse moyenne.",
+"g": [
+[
+"Batteur",
+"3 min"
+]
+],
+"l": []
+}
+],
+"n": "Recette : Philippe Conticini"
+},
+{
+"id": "caramel-beurre-sale",
+"t": "Caramel beurre salé",
+"c": "Crèmes, caramel, praliné et sirop",
+"f": [
+[
+"Poids pesé",
+"440 g"
+],
+[
+"Cuisson finale",
+"à compléter"
+],
+[
+"Usage",
+"à compléter"
+]
+],
+"s": [
+{
+"t": "Caramel",
+"x": "Cuire le sucre jusqu’à une belle couleur ambrée.",
+"g": [
+[
+"Sucre",
+"160 g"
+]
+],
+"l": []
+},
+{
+"t": "Décuisson",
+"x": "Hors du feu, verser la crème chaude en plusieurs fois. Attention aux projections.",
+"g": [
+[
+"Crème 35 % MG, chaude",
+"200 g"
+]
+],
+"l": []
+},
+{
+"t": "Beurre",
+"x": "Ajouter le beurre en morceaux, lisser ou mixer, puis débarrasser.",
+"g": [
+[
+"Beurre demi-sel",
+"80 g"
+]
+],
+"l": []
+}
+],
+"n": "Étapes proposées, à valider"
+},
+{
+"id": "pate-de-praline",
+"t": "Pâte de praliné",
+"c": "Crèmes, caramel, praliné et sirop",
+"f": [
+[
+"Poids obtenu",
+"environ 1 kg"
+],
+[
+"Fruits secs",
+"60 %"
+],
+[
+"Torréfaction",
+"25 min à 150 °C"
+],
+[
+"Sirop",
+"116 °C"
+]
+],
+"s": [
+{
+"t": "Torréfaction",
+"x": "Étaler les fruits secs sur papier cuisson et les torréfier à cœur. Laisser refroidir.",
+"g": [
+[
+"Amandes entières brutes",
+"300 g"
+],
+[
+"Noisettes entières brutes",
+"300 g"
+],
+[
+"environ 25 min",
+"150 °C"
+]
+],
+"l": []
+},
+{
+"t": "Sirop",
+"x": "Dans un poêlon en cuivre ou une grande casserole, bouillir l’eau et le sucre, puis cuire à 116 °C.",
+"g": [
+[
+"Sucre semoule",
+"400 g"
+],
+[
+"Eau",
+"100 g"
+]
+],
+"l": []
+},
+{
+"t": "Caramélisation",
+"x": "Ajouter les fruits secs et bien les enrober. Cuire en remuant sans arrêt à la cuillère en bois : le sucre blanchit, puis caramélise. Arrêter quand ils sont brillants et brun foncé.",
+"g": [
+[
+"Cuisson",
+"20 min"
+]
+],
+"l": []
+},
+{
+"t": "Refroidissement",
+"x": "Débarrasser sur papier cuisson et étaler à la spatule. Attention, c’est brûlant. Laisser refroidir complètement.",
+"g": [],
+"l": []
+},
+{
+"t": "Mixage",
+"x": "Mixer en trois fois, pour ne pas chauffer la pâte, jusqu’à une texture à moitié liquide.",
+"g": [],
+"l": []
+},
+{
+"t": "Inserts",
+"x": "Pocher dans des moules demi-sphères et congeler.",
+"g": [
+[
+"Diamètre maximum",
+"2 à 3 cm"
+]
+],
+"l": []
+}
+],
+"n": "Recette : Philippe Conticini"
+},
+{
+"id": "sirop-d-imbibage",
+"t": "Sirop d’imbibage",
+"c": "Crèmes, caramel, praliné et sirop",
+"f": [
+[
+"Poids obtenu",
+"environ 150 g"
+],
+[
+"Cuisson",
+"jusqu’à ébullition"
+],
+[
+"Parfum",
+"nature"
+]
+],
+"s": [
+{
+"t": "Cuisson",
+"x": "Porter l’eau et le sucre à ébullition, jusqu’à dissolution complète.",
+"g": [
+[
+"Eau",
+"100 g"
+],
+[
+"Sucre",
+"50 g"
+]
+],
+"l": []
+},
+{
+"t": "Refroidissement",
+"x": "Laisser refroidir avant d’imbiber.",
+"g": [],
+"l": []
+}
+],
+"n": "Étapes proposées, à valider"
+},
+{
+"id": "fondant-au-chocolat",
+"t": "Fondant au chocolat",
+"c": "Gâteaux et desserts",
+"f": [
+[
+"Poids de pâte",
+"environ 815 g"
+],
+[
+"Cuisson",
+"à compléter"
+],
+[
+"Moule",
+"à compléter"
+]
+],
+"s": [
+{
+"t": "Chocolat",
+"x": "Fondre le chocolat avec le beurre.",
+"g": [
+[
+"Chocolat noir 70 % min.",
+"200 g"
+],
+[
+"Beurre",
+"65 g"
+]
+],
+"l": []
+},
+{
+"t": "Œufs et sucre",
+"x": "Mélanger les œufs et le sucre.",
+"g": [
+[
+"Œufs (5 moyens)",
+"environ 250 g"
+],
+[
+"Sucre (à confirmer)",
+"220 g"
+]
+],
+"l": []
+},
+{
+"t": "Pâte",
+"x": "Ajouter le chocolat fondu aux œufs, puis la farine tamisée et le lait.",
+"g": [
+[
+"Farine",
+"70 g"
+],
+[
+"Lait (à confirmer)",
+"1 cl"
+]
+],
+"l": []
+},
+{
+"t": "Cuisson",
+"x": "Verser dans le moule préparé et cuire. Le centre doit rester fondant.",
+"g": [],
+"l": []
+}
+],
+"n": "Étapes proposées, à valider"
+},
+{
+"id": "brownie",
+"t": "Brownie",
+"c": "Gâteaux et desserts",
+"f": [
+[
+"Poids de pâte",
+"environ 445 g"
+],
+[
+"Cuisson",
+"30 à 40 min à 160 °C"
+],
+[
+"Four",
+"chaleur tournante"
+],
+[
+"Moule",
+"15 × 20 cm"
+]
+],
+"s": [
+{
+"t": "Chocolat",
+"x": "Fondre le beurre et le chocolat au bain-marie. Utiliser à environ 35 °C.",
+"g": [
+[
+"Beurre",
+"92 g"
+],
+[
+"Chocolat Kalingo 65 %",
+"92 g"
+]
+],
+"l": []
+},
+{
+"t": "Sabayon à froid",
+"x": "Monter les œufs avec le sucre, puis ajouter le mélange beurre et chocolat.",
+"g": [
+[
+"Œufs entiers (environ 1 ½)",
+"71 g"
+],
+[
+"Sucre semoule",
+"75 g"
+]
+],
+"l": []
+},
+{
+"t": "Poudres",
+"x": "Ajouter le sel, la farine tamisée et la levure.",
+"g": [
+[
+"Farine T55",
+"38 g"
+],
+[
+"Levure chimique",
+"4 g"
+],
+[
+"Sel",
+"4 g"
+]
+],
+"l": []
+},
+{
+"t": "Garniture",
+"x": "Terminer par les noix de cajou et les chips de chocolat.",
+"g": [
+[
+"Noix de cajou caramélisées",
+"30 g"
+],
+[
+"Chips chocolat noir 60 %",
+"40 g"
+]
+],
+"l": []
+},
+{
+"t": "Cuisson",
+"x": "Verser dans le moule et cuire, selon le four. Variante : moules ronds de 9 cm, avec des noix de cajou caramélisées parsemées avant d’enfourner.",
+"g": [
+[
+"30 à 40 min",
+"160 °C"
+]
+],
+"l": []
+}
+],
+"n": ""
+},
+{
+"id": "mousse-au-chocolat",
+"t": "Mousse au chocolat",
+"c": "Gâteaux et desserts",
+"f": [
+[
+"Poids obtenu",
+"environ 595 g"
+],
+[
+"Ramequins",
+"6 de 100 g environ"
+],
+[
+"Mélange",
+"ganache à 29 °C"
+],
+[
+"Repos au froid",
+"4 h"
+]
+],
+"s": [
+{
+"t": "Ganache",
+"x": "Chauffer le lait et la crème. Verser sur les chocolats et émulsionner au fouet, en restant au centre du saladier.",
+"g": [
+[
+"Crème liquide 35 % MG",
+"125 g"
+],
+[
+"Lait demi-écrémé",
+"58 g"
+],
+[
+"Chocolat Kalingo 65 %",
+"170 g"
+],
+[
+"Chocolat Équatorial 35 %",
+"40 g"
+],
+[
+"Lait et crème",
+"80 °C"
+]
+],
+"l": []
+},
+{
+"t": "Blancs",
+"x": "Monter les blancs au robot avec le sucre dès le départ. Ils doivent rester mousseux.",
+"g": [
+[
+"Blancs d’œufs (environ 6)",
+"175 g"
+],
+[
+"Sucre roux",
+"27 g"
+]
+],
+"l": []
+},
+{
+"t": "Mélange",
+"x": "Quand la ganache est à température, ajouter une première partie des blancs au fouet, puis le reste à la maryse.",
+"g": [
+[
+"Ganache",
+"29 °C"
+]
+],
+"l": []
+},
+{
+"t": "Repos",
+"x": "Verser délicatement en ramequins ou dans une grande jatte et réserver au frais.",
+"g": [
+[
+"Repos",
+"4 h"
+]
+],
+"l": []
+}
+],
+"n": "Contient des blancs d’œufs crus : ne pas servir aux jeunes enfants ni aux femmes enceintes. Garder au froid et consommer sous 24 h."
+},
+{
+"id": "tiramisu",
+"t": "Tiramisu",
+"c": "Gâteaux et desserts",
+"f": [
+[
+"Parts",
+"10 à 12"
+],
+[
+"Cadre conseillé",
+"30 × 20 cm"
+],
+[
+"Cuisson du biscuit",
+"8 min à 170 °C"
+],
+[
+"Repos au froid",
+"à compléter"
+]
+],
+"s": [
+{
+"t": "Biscuit cuillère",
+"x": "Monter les œufs, le sucre et la vanille. Incorporer les poudres tamisées et le sel. Pocher à la douille n° 14 sur une plaque 40 × 30 cm beurrée et farinée. Poudrer de sucre glace, attendre 4 min, poudrer de sucre semoule. Cuire et refroidir sur grille.",
+"g": [
+[
+"Œufs entiers (5 à 6 moyens)",
+"280 g"
+],
+[
+"Sucre semoule",
+"125 g"
+],
+[
+"Farine T45",
+"100 g"
+],
+[
+"Fécule de p. de terre",
+"32 g"
+],
+[
+"Fleur de sel",
+"6 petites pincées"
+],
+[
+"Vanille",
+"½ gousse"
+],
+[
+"Sucre glace et semoule",
+"QS"
+]
+],
+"l": [
+"biscuit-cuillere"
+]
+},
+{
+"t": "Crème tiramisu",
+"x": "Fouetter jaunes et sucre semoule. Fouetter mascarpone et sucre glace, incorporer le marsala en 4 ou 5 fois. Ajouter la gélatine fondue, le sabayon, les blancs montés, puis la crème montée.",
+"g": [
+[
+"Mascarpone",
+"300 g"
+],
+[
+"Sucre glace",
+"75 g"
+],
+[
+"Marsala",
+"110 g"
+],
+[
+"Crème 35 % MG, montée",
+"240 g"
+],
+[
+"Blancs d’œufs (environ 3)",
+"90 g"
+],
+[
+"Jaunes d’œufs (environ 3)",
+"60 g"
+],
+[
+"Sucre semoule",
+"45 g"
+],
+[
+"Masse gélatine (3 feuilles)",
+"36 g"
+]
+],
+"l": [
+"creme-tiramisu"
+]
+},
+{
+"t": "Montage",
+"x": "Couper le biscuit en deux plaques de 30 × 20 cm. Dans le cadre, poser un biscuit, l’imbiber de café et couvrir de la moitié de la crème. Recommencer, lisser et laisser prendre au froid.",
+"g": [
+[
+"Café d’imbibage",
+"à compléter"
+]
+],
+"l": []
+},
+{
+"t": "Finition",
+"x": "Décadrer et poudrer de cacao au moment de servir.",
+"g": [
+[
+"Cacao amer",
+"QS"
+]
+],
+"l": []
+}
+],
+"n": "Montage et finition proposés, à valider. Biscuit : Philippe Conticini. Contient des œufs crus et de l’alcool : ne pas servir aux jeunes enfants ni aux femmes enceintes. Garder au froid et consommer sous 24 h."
+}
+]</script>
+<script>
+// Remplace le stockage en ligne par un fichier sur le téléphone (voir MainActivity.Pont).
+var restaurer=()=>{};
+{
+ let S=null;try{const t=Natif.charger();if(t!=null)S=JSON.parse(t||'{}')}catch{}
+ const L=[],snap=c=>({metadata:{fromCache:false},docs:Object.keys(S).filter(k=>k.startsWith(c+'/')).map(k=>({id:k.slice(c.length+1),data:()=>S[k]}))});
+ const ecrire=n=>{if(!Natif.enregistrer(JSON.stringify(n)))throw new Error('enregistrement');S=n;setTimeout(()=>L.forEach(([c,f])=>f(snap(c))))};
+ const db={doc:p=>({set:async v=>ecrire({...S,[p]:JSON.parse(JSON.stringify(v))}),delete:async()=>{const n={...S};delete n[p];ecrire(n)}}),collection:c=>({onSnapshot:f=>{L.push([c,f]);setTimeout(()=>f(snap(c)))}})};
+ window.claude={use:async n=>n==='db'&&S?db:null};
+ window.copie=()=>JSON.stringify({cahier:1,donnees:S||{}},null,1);
+ window.fusion=t=>{const d=JSON.parse(t).donnees,n={...S};let k=0;if(!S||!d||typeof d!=='object')throw new Error('format');for(const p in d)if(/^(notes|recipes)\/[a-z0-9-]+$/.test(p)&&d[p]&&typeof d[p]==='object'){n[p]=d[p];k++}ecrire(n);return k};
+}
+{
+const $=i=>document.getElementById(i),BASE=JSON.parse($('data').textContent),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem('pat.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('pat.'+k,JSON.stringify(v))}catch{}}};
+const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L3 9.7l6.2-.9z"/></svg>';
+const str=(v,n)=>String(v??'').slice(0,n),arr=(v,n)=>Array.isArray(v)?v.slice(0,n):[];
+const clean=(v,id)=>({id,t:str(v.t,120)||'Sans titre',c:str(v.c,80)||'Autres',n:str(v.n,1500),f:arr(v.f,12).map(x=>[str(x?.a,80),str(x?.v,120)]),s:arr(v.s,40).map(x=>({t:str(x?.t,120),x:str(x?.x,4000),g:arr(x?.g,60).map(y=>[str(y?.a,120),str(y?.v,60)]),l:arr(x?.l,10).map(z=>str(z,120))}))});
+const pack=r=>({t:r.t,c:r.c,n:r.n,f:r.f.map(([a,v])=>({a,v})),s:r.s.map(x=>({t:x.t,x:x.x,l:x.l,g:x.g.map(([a,v])=>({a,v}))}))});
+let over=ls.get('over',{}),R=[],cats=[];
+function build(){R=BASE.filter(r=>!over[r.id]?.hidden).map(r=>over[r.id]?clean(over[r.id],r.id):r).concat(Object.keys(over).filter(id=>!over[id].hidden&&!BASE.some(r=>r.id===id)).map(id=>clean(over[id],id)));
+ const o=[...new Set([...BASE,...R].map(r=>r.c))].filter(c=>R.some(r=>r.c===c));R.sort((a,b)=>o.indexOf(a.c)-o.indexOf(b.c));cats=['Toutes','Favoris',...o]}
+build();
+let cat=ls.get('cat','Toutes'),cur=null,k=1,notes=ls.get('notes',{}),timers=ls.get('timers',[]),db=null,mode='wait',busy={},T;
+const N=id=>notes[id]||{text:'',fav:false};
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe');
+const nf=n=>{const a=n>=100?Math.round(n):n>=10?Math.round(n*2)/2:Math.round(n*10)/10;return a.toLocaleString('fr-FR')};
+const frac={'½':.5,'¼':.25,'¾':.75};
+// pesées recalculables : grammes, cl, gousses, feuilles, citron, pincées
+const isQ=(a,v)=>/^(environ )?[\d½¼¾]/.test(v)&&!/(^|[\s\d])(min|mn|h|s|sec|cm|mm|%|°C?|°)(?![a-zé])/i.test(v)&&!/ à \d/.test(v)&&!/^Par boule/.test(a);
+const mul=(v,k)=>k===1?v:v.replace(/[½¼¾]|\d+(?:,\d+)?/,m=>{const n=(frac[m]??parseFloat(m.replace(',','.')))*k;return n===.5?'½':n===.25?'¼':nf(n)}).replace(/^([\d\s,]+) (gousse|feuille|citron)$/,(m,n,u)=>parseFloat(n.replace(/\s/g,'').replace(',','.'))>=2?n+' '+u+'s':m);
+const lab=(a,k)=>k===1?a:a==='2 œufs et 1 jaune'?'Œufs et jaunes':a.replace(/ \((?!étapes|à confirmer)[^)]*[\d½][^)]*\)/,'');
+const secs=t=>{const m=t.match(/(\d+)(?: à (\d+))? ?(min|h)(?![a-zé])/);if(!m)return 0;const s=m[1]*(m[3]==='h'?3600:60);return s<=14400?s:0};
+const dur=s=>s>=3600?s/3600+' h':s/60+' min';
+
+function home(){
+ if(!cats.includes(cat))cat='Toutes';
+ $('cats').innerHTML=cats.map(c=>`<button data-c="${E(c)}" aria-pressed="${c===cat}">${E(c)}</button>`).join('');
+ const q=norm($('q').value.trim());
+ const L=R.filter(r=>(cat==='Toutes'||(cat==='Favoris'?N(r.id).fav:r.c===cat))&&(!q||norm(r.t+' '+r.s.map(s=>s.g.map(g=>g[0]).join(' ')).join(' ')).includes(q)));
+ let c='';$('list').innerHTML=L.map(r=>(r.c!==c?`<h2>${E(c=r.c)}</h2>`:'')+`<div class="row"><a href="#${r.id}"><b>${E(r.t)}</b><span>${E(r.f.filter(f=>f[1]!=='à compléter'&&f[0]!=='Craquelin').slice(0,2).map(f=>f[1]).join(' · '))}</span></a><button class="star" data-f="${r.id}" aria-pressed="${!!N(r.id).fav}" aria-label="Favori : ${E(r.t)}">${star}</button></div>`).join('')||`<p style="margin-top:28px">${cat==='Favoris'&&!q?'Aucun favori pour l’instant. Touche l’étoile d’une recette pour la retrouver ici.':'Aucune recette trouvée.'}</p>`;
+}
+function facts(){ $('rf').innerHTML=cur.f.map(([a,v])=>`<div><dt>${E(a)}</dt><dd>${E(/^(Poids|Craquelin)/.test(a)?mul(v,k):v)}</dd></div>`).join('') }
+function paint(){
+ facts();const ck=ls.get('ck.'+cur.id,{});
+ $('sc').innerHTML='<span>Multiplier les pesées</span>'+[.5,1,2,3].map(n=>`<button data-k="${n}" aria-pressed="${n===k}">×${n===.5?'½':n}</button>`).join('')+`<input id="kx" type="number" inputmode="decimal" min="0.1" max="50" step="0.1" placeholder="Autre" aria-label="Autre multiplicateur" value="${[.5,1,2,3].includes(k)?'':k}">`;
+ $('sw').hidden=k===1;
+ $('rs').innerHTML=cur.s.map((s,i)=>{
+  const ts=[],rows=s.g.map(([a,v],j)=>{const q=isQ(a,v)||/^(QS|à ajuster|à compléter)$/.test(v),d=q?0:secs(v)||secs(a);if(d&&!ts.includes(d))ts.push(d);
+   return q?`<label class="ing"><input type="checkbox" id="c${i}-${j}" data-ck="${i}-${j}" ${ck[i+'-'+j]?'checked':''}><span>${E(lab(a,k))}</span><strong>${E(isQ(a,v)?mul(v,k):v)}</strong></label>`:`<div class="ing"><span>${E(a)}</span><strong>${E(v)}</strong></div>`}).join('');
+  const d=secs(s.x);if(d&&!ts.includes(d))ts.push(d);
+  return `<section class="st"><b>${i+1}</b><div><h3>${E(s.t)}</h3><p>${E(s.x)}</p></div><div class="g">${rows}<div class="act">${ts.map(t=>`<button data-t="${t}" data-l="${E(cur.t+', '+s.t.toLowerCase())}">Minuteur ${dur(t)}</button>`).join('')}${s.l.map(l=>`<a href="#${l}">Voir ${E(R.find(r=>r.id===l)?.t||'')}</a>`).join('')}</div></div></section>`}).join('');
+}
+function open(id){
+ const em=id==='nouvelle-recette'||/^modifier-/.test(id)&&R.some(r=>r.id===id.slice(9));
+ const r=em?null:R.find(r=>r.id===id);flush();cur=r||null;$('edit').hidden=!em;Natif.ecranAllume(!!r);$('home').hidden=!!r||em;$('rec').hidden=!r;
+ if(em){edit(id==='nouvelle-recette'?'':id.slice(9));return}K=null;
+ if(!r){home();scrollTo(0,ls.get('y',0));return}
+ k=ls.get('k.'+id,1);$('rt').textContent=r.t;src();$('fav').innerHTML=star;paint();note();scrollTo(0,0);$('rt').focus({preventScroll:true});
+}
+function src(){const r=cur;{const m=r.n.match(/Contient .*$/);$('al').hidden=!m;$('al').textContent=m?m[0]:'';$('rn').textContent=m?r.n.slice(0,m.index):r.n}}
+function note(){if(!cur)return;const n=N(cur.id),d=ls.get('draft.'+cur.id,null);$('fav').setAttribute('aria-pressed',!!n.fav);
+ if(document.activeElement!==$('note'))$('note').value=d??n.text??'';
+ $('note').disabled=mode==='wait';$('ns').textContent=mode==='wait'?'Chargement des notes…':mode==='local'?'Notes gardées sur cet appareil seulement.':d!=null?'Enregistrement…':n.text?'Notes enregistrées.':''}
+async function save(id,ch){
+ notes[id]={...N(id),...ch};ls.set('notes',notes);
+ if(mode==='local'||!db){if('text'in ch)ls.set('draft.'+id,null);note();return}
+ if(busy[id]){busy[id]=2;return}busy[id]=1;
+ const v={text:notes[id].text||'',fav:!!notes[id].fav};
+ try{await db.doc('notes/'+id).set(v);if(ls.get('draft.'+id,null)===v.text)ls.set('draft.'+id,null);if(cur?.id===id)note()}
+ catch{if(cur?.id===id)$('ns').textContent='Enregistrement impossible pour le moment. La note est gardée et sera réessayée à la prochaine ouverture.';ls.set('draft.'+id,v.text);busy[id]=0;return}
+ const again=busy[id]===2;busy[id]=0;if(again)save(id,{});
+}
+function flush(){clearTimeout(T);if(cur&&mode!=='wait'){const d=ls.get('draft.'+cur.id,null);if(d!=null&&d!==N(cur.id).text)save(cur.id,{text:d})}}
+const fav=id=>{if(mode==='wait')return;save(id,{fav:!N(id).fav});cur?note():home()};
+
+let ac;const beep=()=>{try{for(let i=0;i<4;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.45;o.frequency.value=880;g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.36)}}catch{}try{navigator.vibrate?.([400,200,400])}catch{}};
+
+// Éditeur : D = recette en cours, K = son identifiant ('' pour une nouvelle)
+let D=null,K=null,sure=0;
+const dk=()=>'edraft.'+(K||'nouvelle'),keep=()=>ls.set(dk(),D),blank=()=>({t:'',c:BASE[0].c,n:'',f:[['Cuisson',''],['Moule','']],s:[{t:'',x:'',g:[['','']],l:[]}]});
+const orig=()=>{const r=R.find(r=>r.id===K);return r?JSON.parse(JSON.stringify({t:r.t,c:r.c,n:r.n,f:r.f,s:r.s})):blank()};
+function edit(id){K=id;const d=ls.get(dk(),null);D=d||orig();$('ed').hidden=!d;$('eh').textContent=id?'Modifier la recette':'Nouvelle recette';$('em').textContent='';reset();
+ $('ek').hidden=!id;$('eo').hidden=!(id&&over[id]&&BASE.some(r=>r.id===id));form();scrollTo(0,0);$('eh').focus({preventScroll:true})}
+const reset=()=>{sure=0;$('ek').textContent='Supprimer la recette';$('eo').textContent='Rétablir la version d’origine'};
+const inp=(p,l,v,ph,m)=>`<label for="e-${p}">${l}</label><input id="e-${p}" data-p="${p}" value="${E(v)}" placeholder="${E(ph||'')}" maxlength="${m||120}" autocomplete="off">`;
+const pair=(p,x,a,b,A,B)=>`<div class="pair"><input id="e-${p}-0" data-p="${p}-0" value="${E(x[0])}" placeholder="${A}" aria-label="${a}" maxlength="120" autocomplete="off"><input id="e-${p}-1" data-p="${p}-1" value="${E(x[1])}" placeholder="${B}" aria-label="${b}" maxlength="60" autocomplete="off"><button data-rm="${p}" aria-label="Retirer la ligne">×</button></div>`;
+function form(fo){
+ $('ef').innerHTML=inp('t','Nom de la recette',D.t,'Paris-Brest')+`<label for="e-c">Chapitre</label><input id="e-c" data-p="c" list="cl" value="${E(D.c)}" maxlength="80" autocomplete="off"><datalist id="cl">${cats.slice(2).map(c=>`<option value="${E(c)}">`).join('')}</datalist><p class="hint">Choisis un chapitre ou écris un nouveau nom.</p>
+ <h2>En-tête</h2><p class="hint">Cuisson, moule, repos, poids…</p>${D.f.map((x,i)=>pair('f-'+i,x,'Information','Valeur','Cuisson','20 min')).join('')}<button class="b" data-add="f">Ajouter une information</button>
+ <h2>Étapes</h2><p class="hint">Écris les pesées avec l’unité, comme 125 g. Une durée, comme 20 min, crée un minuteur.</p>`+
+ D.s.map((s,i)=>`<div class="card"><div class="hdr"><b>Étape ${i+1}</b>${i?`<button class="b" data-up="${i}" aria-label="Monter l’étape ${i+1}">↑</button>`:''}${D.s.length>1?`<button class="b del" data-rm="s-${i}">Retirer</button>`:''}</div>${inp('s-'+i+'-t','Titre',s.t,'Cuisson')}<label for="e-s-${i}-x">Préparation</label><textarea id="e-s-${i}-x" data-p="s-${i}-x" maxlength="4000">${E(s.x)}</textarea><label>Ingrédients, durées et températures</label>${s.g.map((g,j)=>pair(`s-${i}-g-${j}`,g,'Ingrédient','Quantité','Farine','125 g')).join('')}<button class="b" data-add="s-${i}-g">Ajouter un ingrédient</button>
+ <label for="e-s-${i}-l">Renvoi vers une autre recette</label><select id="e-s-${i}-l" data-l="${i}"><option value="">Aucun</option>${R.filter(r=>r.id!==K).map(r=>`<option value="${r.id}" ${s.l[0]===r.id?'selected':''}>${E(r.t)}</option>`).join('')}</select></div>`).join('')+`<button class="b" data-add="s">Ajouter une étape</button><h2><label for="e-n" style="margin:0;font:inherit">Source ou remarque</label></h2><textarea id="e-n" data-p="n" maxlength="1500">${E(D.n)}</textarea>`;
+ if(fo)$('e-'+fo)?.focus();
+}
+const at=p=>p.split('-').reduce((o,x)=>o[x],D);
+$('ef').oninput=e=>{const p=e.target.dataset.p;if(!p)return;const q=p.split('-'),z=q.pop();(q.length?at(q.join('-')):D)[z]=e.target.value;keep()};
+$('ef').onchange=e=>{const i=e.target.dataset.l;if(i!=null){D.s[i].l=[e.target.value,...D.s[i].l.slice(1)].filter(Boolean);keep()}};
+$('ef').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;let fo;
+ if(d.add==='f'){D.f.push(['','']);fo=`f-${D.f.length-1}-0`}
+ else if(d.add==='s'){D.s.push({t:'',x:'',g:[['','']],l:[]});fo=`s-${D.s.length-1}-t`}
+ else if(d.add){at(d.add).push(['','']);fo=d.add+'-'+(at(d.add).length-1)+'-0'}
+ else if(d.up){const i=+d.up;[D.s[i-1],D.s[i]]=[D.s[i],D.s[i-1]]}
+ else if(d.rm){const q=d.rm.split('-'),i=q.pop();at(q.join('-')).splice(i,1)}
+ else return;keep();form(fo)};
+const unit=v=>v.trim().replace(/^(environ )?([\d.,]+)\s*(grammes?|grs?|g)\.?$/i,(m,a,n)=>(a||'')+n.replace('.',',')+' g').replace(/^([\d.,]+)\s*(kg|cl|ml|dl|l|min|h|°C)$/i,(m,n,u)=>n.replace('.',',')+' '+(/^°c$/i.test(u)?'°C':u.toLowerCase())).replace(/^(\d+)$/,'$1');
+const say=t=>{$('em').textContent=t};
+async function put(id,v){await db.doc('recipes/'+id).set(v);over={...over,[id]:v};ls.set('over',over);build()}
+$('es').onclick=async()=>{
+ if(mode==='wait')return say('Chargement en cours, réessaie dans un instant.');
+ if(mode!=='db')return say('Enregistrement impossible : le fichier du cahier ne peut pas être lu. Ton brouillon est gardé.');
+ const t=D.t.trim();if(!t){say('Donne un nom à la recette.');$('e-t').focus();return}
+ const s=D.s.map(x=>({t:x.t.trim(),x:x.x.trim(),l:x.l,g:x.g.map(([a,v])=>[a.trim(),unit(v)]).filter(g=>g[0]||g[1])})).filter(x=>x.t||x.x||x.g.length);
+ if(!s.length){say('Ajoute au moins une étape ou un ingrédient.');return}
+ s.forEach((x,i)=>{if(!x.t)x.t='Étape '+(i+1)});
+ let id=K;if(!id){const b=(norm(t).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'recette'),no=i=>BASE.some(r=>r.id===i)||over[i]||/^(recettes|nouvelle-recette|settings|sidebar|customize|upgrade|downloads)$|^(modifier|comment)-/.test(i);id=no(b)?'r-'+b:b;for(let n=2;no(id);n++)id='r-'+b+'-'+n}
+ $('es').disabled=true;say('Enregistrement…');
+ try{await put(id,pack({t,c:D.c.trim()||'Autres',n:D.n.trim(),f:D.f.map(([a,v])=>[a.trim(),unit(v)]).filter(f=>f[0]&&f[1]),s}));ls.set(dk(),null);ls.set('ck.'+id,{});K=null;location.hash='#'+id;toast('Recette enregistrée')}
+ catch{say('L’enregistrement a échoué. Ton brouillon est gardé, réessaie.')}
+ $('es').disabled=false};
+let TT,undo;function toast(t,u){clearTimeout(TT);undo=u;$('toast').firstElementChild.textContent=t;$('toast').lastElementChild.hidden=!u;$('toast').hidden=false;TT=setTimeout(()=>$('toast').hidden=true,u?10000:3000)}
+$('toast').lastElementChild.onclick=async()=>{$('toast').hidden=true;try{await undo()}catch{toast('Annulation impossible.')}};
+const two=(b,t,f)=>async()=>{if(mode!=='db')return say('Le fichier du cahier ne peut pas être lu.');if(sure!==b){reset();sure=b;$(b).textContent=t;return}reset();try{await f()}catch{say('Ça n’a pas marché, réessaie.')}};
+$('ek').onclick=two('ek','Toucher encore pour supprimer',async()=>{const id=K,old=over[id],b=BASE.some(r=>r.id===id);
+ if(b)await put(id,{hidden:true});else{await db.doc('recipes/'+id).delete();const o={...over};delete o[id];over=o;ls.set('over',over);build()}
+ ls.set(dk(),null);K=null;location.hash='#recettes';toast('Recette supprimée',async()=>{if(old)await put(id,old);else await drop(id);home()})});
+async function drop(id){await db.doc('recipes/'+id).delete();const o={...over};delete o[id];over=o;ls.set('over',over);build()}
+$('eo').onclick=two('eo','Toucher encore pour rétablir',async()=>{const id=K,old=over[id];await drop(id);ls.set(dk(),null);ls.set('ck.'+id,{});K=null;location.hash='#'+id;toast('Version d’origine rétablie',async()=>{await put(id,old);open(id)})});
+$('ex').onclick=()=>{ls.set(dk(),null);edit(K)};$('eb').onclick=()=>{location.hash=K?'#'+K:'#recettes'};
+let sig='',last=0;
+function tick(){const now=Date.now(),s=timers.map(t=>t.e+(t.e<=now?'x':'')).join();
+ if(s!==sig){sig=s;$('tm').innerHTML=timers.map((t,i)=>`<div class="${t.e<=now?'end':''}"><div class="w t"><b></b><span>${E(t.l)}</span>${t.e<=now?'':`<button data-p="${i}">+1 min</button>`}<button data-x="${i}">${t.e<=now?'OK':'Arrêter'}</button></div></div>`).join('')}
+ $('tm').querySelectorAll('b').forEach((b,i)=>{const r=Math.max(0,Math.ceil((timers[i].e-now)/1000)),h=r/3600|0,m=(r%3600)/60|0,c=String(r%60).padStart(2,'0');b.textContent=r?(h?h+':'+String(m).padStart(2,'0'):m)+':'+c:'Fini'});
+ if(timers.some(t=>t.e<=now&&now-t.e<120000)&&now-last>3000&&!Natif.sonne()){last=now;beep()}}
+setInterval(tick,500);
+
+$('q').oninput=home;
+$('cats').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.c;ls.set('cat',cat);home()}};
+$('list').onclick=e=>{const b=e.target.closest('[data-f]');if(b)fav(b.dataset.f);else if(e.target.closest('a'))ls.set('y',scrollY)};
+$('mod').onclick=()=>{location.hash='#modifier-'+cur.id};$('fav').onclick=()=>fav(cur.id);$('back').onclick=()=>{location.hash='#recettes'};
+const setk=n=>{if(n>=.1&&n<=50){k=n;ls.set('k.'+cur.id,k);paint()}};
+$('sc').onclick=e=>{if(e.target.dataset.k)setk(+e.target.dataset.k)};$('sc').onchange=e=>setk(parseFloat(e.target.value));
+$('rs').onchange=e=>{const c=e.target.dataset.ck;if(c){const o=ls.get('ck.'+cur.id,{});o[c]=e.target.checked;ls.set('ck.'+cur.id,o)}};
+$('rs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;try{ac??=new AudioContext();ac.resume()}catch{}timers.push({e:Date.now()+b.dataset.t*1000,l:b.dataset.l});ls.set('timers',timers);Natif.minuteurs(JSON.stringify(timers));tick()};
+$('tm').onclick=e=>{const d=e.target.dataset;if(d.x!=null)timers.splice(+d.x,1);else if(d.p!=null)timers[+d.p].e+=60000;else return;ls.set('timers',timers);Natif.minuteurs(JSON.stringify(timers));tick()};
+$('rz').onclick=()=>{ls.set('ck.'+cur.id,{});paint()};
+$('note').oninput=()=>{const id=cur.id,v=$('note').value;ls.set('draft.'+id,v);$('ns').textContent='Enregistrement…';clearTimeout(T);T=setTimeout(()=>save(id,{text:v}),900)};
+$('note').onblur=flush;addEventListener('pagehide',flush);
+addEventListener('hashchange',()=>open(location.hash.slice(1)));
+$('exp').onclick=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');Natif.exporter(`cahier-patisserie-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.json`,copie())};
+$('imp').onclick=()=>Natif.importer();
+restaurer=t=>{try{const k=fusion(t);toast(k?'Copie reprise':'Cette copie est vide')}catch{toast('Ce fichier n’est pas une copie du cahier')}};
+open(location.hash.slice(1));tick();
+
+const ready=m=>{mode=m;let ks=[];try{ks=Object.keys(localStorage)}catch{}for(const x of ks)if(x.startsWith('pat.draft.')){const id=x.slice(10),d=ls.get('draft.'+id,null);if(d!=null)save(id,{text:d})}cur?note():K===null&&home()};
+(async()=>{
+ const to=setTimeout(()=>{if(mode==='wait')ready('local')},10000);
+ try{db=await window.claude?.use?.('db')}catch{}
+ if(!db){clearTimeout(to);if(mode==='wait')ready('local');return}
+ db.collection('recipes').onSnapshot(s=>{
+  if(s.metadata?.fromCache)return;
+  const n={};s.docs.forEach(d=>{n[d.id]=d.data()});const was=JSON.stringify(over);if(JSON.stringify(n)===was)return;
+  over=n;ls.set('over',n);build();const h=location.hash.slice(1);
+  if(K!==null)return;if(cur){const r=R.find(r=>r.id===cur.id);if(r){cur=r;$('rt').textContent=r.t;src();paint()}else open('')}else R.some(r=>r.id===h)||/^modifier-/.test(h)?open(h):home();
+ },()=>{});
+ db.collection('notes').onSnapshot(s=>{
+  if(mode!=='db'&&s.metadata?.fromCache&&!s.docs.length)return;
+  clearTimeout(to);const n={};s.docs.forEach(d=>{const v=d.data();n[d.id]={text:String(v.text??''),fav:!!v.fav}});
+  for(const id in busy)if(busy[id])n[id]=notes[id];
+  notes=n;ls.set('notes',n);if(mode!=='db')ready('db');else cur?note():K===null&&home();
+ },()=>{clearTimeout(to);if(mode==='wait')ready('local')});
+})();
+}
+</script></body></html>
